@@ -177,8 +177,7 @@ h1 .soft{color:var(--muted)}
 .vcard.pv video{opacity:1}
 .vcard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.4) 0%,transparent 20%,transparent 55%,rgba(0,0,0,.82));pointer-events:none}
 .tag{position:absolute;top:12px;left:12px;z-index:2;padding:6px 9px;border-radius:2px;font:500 9.5px/1 var(--body);letter-spacing:.22em;text-transform:uppercase;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.tag.meta{color:var(--gold2);border:1px solid rgba(205,174,114,.55)}
-.tag.ai{color:var(--lilac);border:1px solid rgba(217,210,196,.4)}
+.tag.meta,.tag.ai{color:var(--gold2);border:1px solid rgba(205,174,114,.55)}
 .vmeta{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
 .vmeta b{font:italic 600 22px/1.1 var(--head)}
 .vmeta small{display:block;color:rgba(243,238,228,.65);font-size:10px;letter-spacing:.16em;text-transform:uppercase;margin-top:6px}
@@ -475,7 +474,6 @@ html.lenis,html.lenis body{height:auto}
       </div>
       <div class="tabs rv" role="tablist" aria-label="Filter videos" id="tabs">
         <button type="button" role="tab" class="on" data-f="all" aria-selected="true">All <span id="nAll"></span></button>
-        <button type="button" role="tab" data-f="meta" aria-selected="false">Meta Ads <span id="nMeta"></span></button>
         <button type="button" role="tab" data-f="ai" aria-selected="false">AI Ads <span id="nAi"></span></button>
       </div>
     </div>
@@ -644,17 +642,17 @@ html.lenis,html.lenis body{height:auto}
 (function(){
 var MEDIA = "media/";
 var VIDEOS = [
-  { file: "meta-2", cat: "meta", title: "Perfume Ad", sub: "Meta ad · Perfume lab", drive: "1wACleQtmoBxy6dCZfl_6EukvznWFb02P" },
-  { file: "ai-song-1", cat: "ai", title: "AI Song Ad", sub: "Pixar-style · Danish" },
+  { file: "v112-4", cat: "ai", title: "AI Ad", sub: "AI-produced" },
+  { file: "h2-danish-13", cat: "ai", title: "AI Ad", sub: "Animated · Danish" },
   { file: "ai-song-2", cat: "ai", title: "AI Song Ad", sub: "Pixar-style · Danish" },
-  { file: "meta-1", cat: "meta", title: "Meta Ad", sub: "Performance creative", drive: "13gqQXajLxgERQbKUiaWxq_NFu_CnzUq7" },
+  { file: "v104-2", cat: "ai", title: "AI Ad", sub: "AI-produced" },
   { file: "ai-glowie-fi", cat: "ai", title: "AI Ad · Glowie", sub: "Finnish", drive: "1lkagrDM3_4HlGHE4bUCVzPVwWQiNI4Iw" },
   { file: "ai-1", cat: "ai", title: "AI Ad", sub: "AI-produced", drive: "1Re24c_dZY9VIl5Pi4BhQrDmQMgZVYBmo" },
-  { file: "meta-3", cat: "meta", title: "Meta Ad", sub: "Performance creative", drive: "1fLLwla68czCgmICKby4hcvCRIFrPjpie" },
+  { file: "v105-3", cat: "ai", title: "AI Ad", sub: "AI-produced" },
   { file: "ai-little-old", cat: "ai", title: "AI Storytime Ad", sub: "AI-produced", drive: "1-B3QQQZdFErZEgYjG5JSQsHM2e6TVXze" },
-  { file: "meta-4", cat: "meta", title: "Meta Ad", sub: "Performance creative", drive: "1fdMf2TAbqNjCCMK1dFCWIeJNp6sK1rxh" },
+  { file: "v111-1", cat: "ai", title: "AI Ad", sub: "AI-produced" },
   { file: "ai-4", cat: "ai", title: "AI Ad", sub: "AI-produced", drive: "1In76hQWh60K9cfK3Ky-RQlT9FAsIZv-1" },
-  { file: "meta-5", cat: "meta", title: "Meta Ad", sub: "Performance creative", drive: "11xcBOzAP_aMHb4_JawKjnqKgFkUR0ST1" },
+  { file: "h2-danish", cat: "ai", title: "AI Ad", sub: "Animated · Danish" },
   { file: "ai-5", cat: "ai", title: "AI Ad", sub: "AI-produced", drive: "1xLUKT3ZVaBI7Bsri0QLtMuvuzuFlVPaM" }
 ];
 var REEL = [
@@ -757,7 +755,7 @@ if ("IntersectionObserver" in window){
   cards.forEach(function(c){ vio.observe(c); });
 }
 var cnt = function(c){ return VIDEOS.filter(function(v){ return c === "all" || v.cat === c; }).length; };
-$("#nAll").textContent = cnt("all"); $("#nMeta").textContent = cnt("meta"); $("#nAi").textContent = cnt("ai");
+$("#nAll").textContent = cnt("all"); $("#nAi").textContent = cnt("ai");
 var filter = "all";
 document.querySelectorAll("#tabs button").forEach(function(t){
   t.addEventListener("click", function(){
