@@ -348,14 +348,6 @@ html.lenis,html.lenis body{height:auto}
 .ld-sub{margin-top:18px;font:500 11px var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
 .ld-bar{position:absolute;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,#BF9C5E,#EBD6A6);transform-origin:left;transform:scaleX(var(--lp,0))}
 .intro:not(.go) h1 .w>span{transform:translateY(105%)!important}
-/* Cursor */
-.cursor{display:none}
-.cur-on .cursor{display:grid;place-items:center;position:fixed;left:0;top:0;z-index:150;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:1px solid var(--lime);pointer-events:none;transition:width .4s cubic-bezier(.2,.8,.2,1),height .4s cubic-bezier(.2,.8,.2,1),margin .4s cubic-bezier(.2,.8,.2,1),background .3s,opacity .3s}
-.cursor span{font:600 9.5px var(--body);letter-spacing:.2em;color:var(--on-lime);opacity:0;transition:opacity .2s}
-.cursor.big{width:92px;height:92px;margin:-46px 0 0 -46px;background:var(--lime)}
-.cursor.big span{opacity:1}
-.cursor.link{width:46px;height:46px;margin:-23px 0 0 -23px;background:rgba(205,174,114,.12)}
-.cursor.gone{opacity:0}
 /* Split heading words */
 .w2{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .06em .1em 0;margin:0 -.06em -.1em 0}
 .w2>span{display:inline-block}
@@ -394,21 +386,19 @@ html.lenis,html.lenis body{height:auto}
 .js .rv{opacity:0;transform:translateY(24px);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
 .js .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  .js .rv{opacity:1;transform:none}
-  html{scroll-behavior:auto}
-  .js h1 .w>span{transform:none}
-  .grain{display:none}
+  html:not(.motion) *,html:not(.motion) *::before,html:not(.motion) *::after{animation:none!important;transition:none!important}
+  html.js:not(.motion) .rv{opacity:1;transform:none}
+  html:not(.motion){scroll-behavior:auto}
+  html.js:not(.motion) h1 .w>span{transform:none}
+  html:not(.motion) .grain{display:none}
 }
 </style>
-<script>(function(d){d.classList.add("js");var r=matchMedia("(prefers-reduced-motion: reduce)").matches,s=null;try{s=sessionStorage.getItem("intro")}catch(e){}if(!r&&!s){d.classList.add("intro");setTimeout(function(){d.classList.add("go");d.classList.remove("intro")},5000)}})(document.documentElement)</script>
+<script>(function(d){d.classList.add("js");if(/motion=1/.test(location.search))d.classList.add("motion");var r=matchMedia("(prefers-reduced-motion: reduce)").matches && !/motion=1/.test(location.search),s=null;try{s=sessionStorage.getItem("intro")}catch(e){}if(!r&&!s){d.classList.add("intro");setTimeout(function(){d.classList.add("go");d.classList.remove("intro")},5000)}})(document.documentElement)</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
 </head>
 <body>
 <div class="loader" id="loader" aria-hidden="true"><i class="ld-bar"></i><div class="ld-row"><span class="ld-name">Marc<em>.</em></span><span class="ld-num" id="ldNum">0</span></div><span class="ld-sub">AI &amp; Meta Ads Editor · Portfolio 2026</span></div>
-<div class="cursor" id="cursor" aria-hidden="true"><span id="curTxt">SOUND</span></div>
 <a class="skip" href="#work">Skip to work</a>
 <div class="prog" id="prog" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
@@ -660,7 +650,7 @@ var REEL = [
 ];
 var TOOLS = ["CapCut","Higgsfield","Kling","Seedance","Veo","Google Flow","HeyGen","ElevenLabs","Scripts","Storyboards"];
 var $ = function(s, r){ return (r || document).querySelector(s); };
-var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches && !/motion=1/.test(location.search);
 var fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
 var byFile = {}; VIDEOS.forEach(function(v){ byFile[v.file] = v; });
 var catName = { meta: "Meta Ads", ai: "AI Ads" };
@@ -711,13 +701,14 @@ var soundSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 var expandSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
 var vids = [];
 function playSafe(el){ var p = el.play(); if (p && p.catch) p.catch(function(){}); }
+function preview(el, v){ el.src = MEDIA + "wall/" + v.file + ".mp4"; playSafe(el); }
 function cardState(c, on){
   c.classList.toggle("snd", on);
   c.querySelector(".pbtn").innerHTML = on ? soundSvg : mutedSvg;
   c.setAttribute("aria-label", (on ? "Mute " : "Play with sound: ") + VIDEOS[cards.indexOf(c)].title);
 }
 function muteCards(except){
-  cards.forEach(function(c, j){ if (c !== except && !vids[j].muted){ vids[j].muted = true; cardState(c, false); } });
+  cards.forEach(function(c, j){ if (c !== except && !vids[j].muted){ vids[j].muted = true; preview(vids[j], VIDEOS[j]); cardState(c, false); } });
 }
 VIDEOS.forEach(function(v, i){
   var b = document.createElement("div");
@@ -732,10 +723,9 @@ VIDEOS.forEach(function(v, i){
   vid.setAttribute("muted", ""); vid.setAttribute("playsinline", ""); vid.poster = MEDIA + v.file + ".jpg";
   b.insertBefore(vid, b.children[1]); vids.push(vid);
   function toggle(){
-    if (!vid.src) vid.src = MEDIA + v.file + ".mp4";
     var on = vid.muted;
-    if (on){ muteCards(b); setReelSound(false); vid.muted = false; vid.currentTime = 0; playSafe(vid); }
-    else { vid.muted = true; }
+    if (on){ muteCards(b); setReelSound(false); vid.src = MEDIA + v.file + ".mp4"; vid.muted = false; playSafe(vid); }
+    else { vid.muted = true; preview(vid, v); }
     b.classList.add("pv"); cardState(b, on);
   }
   b.addEventListener("click", toggle);
@@ -748,7 +738,7 @@ if ("IntersectionObserver" in window){
   var vio = new IntersectionObserver(function(es){
     es.forEach(function(e){
       var j = cards.indexOf(e.target), vid = vids[j];
-      if (e.isIntersecting){ if (!vid.src) vid.src = MEDIA + VIDEOS[j].file + ".mp4"; e.target.classList.add("pv"); playSafe(vid); }
+      if (e.isIntersecting){ if (!vid.src) vid.src = MEDIA + "wall/" + VIDEOS[j].file + ".mp4"; e.target.classList.add("pv"); playSafe(vid); }
       else vid.pause();
     });
   }, { threshold: .35 });
@@ -957,49 +947,9 @@ if (bm && !REDUCE){
   })();
 }
 
-/* Custom cursor (mouse only) */
-if (FINE && !REDUCE){
-  html.classList.add("cur-on");
-  var cur = q("#cursor"), ct = q("#curTxt"), mx = -100, my = -100, cx = -100, cy = -100;
-  addEventListener("pointermove", function(e){
-    mx = e.clientX; my = e.clientY; cur.classList.remove("gone");
-    var t = e.target, vid = t.closest && t.closest(".vcard,.reel-screen,.phone");
-    var lnk = t.closest && t.closest("a,button,summary,[role=tab]");
-    if (vid && !t.closest(".xbtn")){
-      var on = vid.classList.contains("vcard") ? vid.classList.contains("snd") : vid.classList.contains("phone") ? !q("#caseVid").muted : !q("#reelVid").muted;
-      ct.textContent = on ? "MUTE" : "SOUND"; cur.className = "cursor big";
-    } else cur.className = lnk ? "cursor link" : "cursor";
-  }, { passive: true });
-  document.addEventListener("mouseleave", function(){ cur.classList.add("gone"); });
-  (function loop(){
-    cx += (mx - cx) * .2; cy += (my - cy) * .2;
-    cur.style.transform = "translate3d(" + cx + "px," + cy + "px,0)";
-    requestAnimationFrame(loop);
-  })();
-}
-
 /* GSAP + ScrollTrigger + Lenis */
 if (REDUCE || !window.gsap || !window.ScrollTrigger) return;
 gsap.registerPlugin(ScrollTrigger);
-
-if (window.Lenis){
-  lenis = new Lenis({ lerp: .09, smoothWheel: true });
-  window.__lenis = lenis;
-  lenis.on("scroll", ScrollTrigger.update);
-  gsap.ticker.add(function(t){ lenis.raf(t * 1000); });
-  gsap.ticker.lagSmoothing(0);
-  if (html.classList.contains("intro") && !html.classList.contains("go")) lenis.stop();
-  qa('a[href^="#"]').forEach(function(a){
-    a.addEventListener("click", function(e){
-      var id = a.getAttribute("href"), el = id === "#top" ? 0 : q(id);
-      if (el === null) return;
-      e.preventDefault(); lenis.scrollTo(el, { offset: id === "#top" ? 0 : -90, duration: 1.4 });
-    });
-  });
-  var modal = q("#modal");
-  new MutationObserver(function(){ if (modal.classList.contains("on")) lenis.stop(); else lenis.start(); })
-    .observe(modal, { attributes: true, attributeFilter: ["class"] });
-}
 
 /* Section headings rise word by word */
 qa("main h2").forEach(function(h){
@@ -1039,6 +989,91 @@ if (FINE) qa(".btn.primary, .sound").forEach(function(b){
 });
 
 addEventListener("load", function(){ ScrollTrigger.refresh(); });
+});
+</script>
+<!-- ==== Motion layer v3: same UI, more movement ==== -->
+<style>
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+.motion-on h1 .hl .w>span,.motion-on h2 em .w2>span{background:linear-gradient(100deg,#CDAE72 38%,#FFF6DC 50%,#CDAE72 62%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.1em;margin-right:-.1em;animation:shine 4s linear infinite}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+/* less lag: moving grain, and blur layers on top of playing videos, redraw every frame */
+.motion-on .grain{animation:none;inset:0}
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.nav::before{background:rgba(10,10,11,.93)}
+/* gold light running around the featured ad and the contact card */
+.motion-on .h-reel::after,.motion-on .cta::after{content:"";position:absolute;inset:0;z-index:5;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--ang),transparent 0 62%,#BF9C5E 76%,#FFF3D2 88%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ring 3.5s linear infinite}
+@keyframes ring{to{--ang:360deg}}
+/* cards start off-screen: without this, phones zoom out to fit them */
+@media (max-width:1240px){.motion-on main{overflow-x:clip}}
+/* GSAP moves these now, so CSS must not fight it */
+.motion-on .vcard,.motion-on .svc .card{transition:border-color .4s}
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+var html = document.documentElement;
+var still = matchMedia("(prefers-reduced-motion: reduce)").matches && !/motion=1/.test(location.search);
+if (still || !window.gsap || !window.ScrollTrigger) return;
+html.classList.add("motion-on");
+var q = function(s){ return [].slice.call(document.querySelectorAll(s)); };
+/* take these over from the plain CSS fade */
+var own = function(s){ var els = q(s); els.forEach(function(el){ el.classList.remove("rv"); }); return els; };
+var from = function(els, trigger, vars){
+  if (!els.length) return;
+  vars.scrollTrigger = { trigger: trigger, start: "top 85%" };
+  vars.clearProps = "transform,opacity,clipPath";
+  gsap.from(els, vars);
+};
+
+/* Hero: swings in once the intro curtain lifts */
+own(".h-main,.h-reel,.stat .card,.strip");
+var tl = gsap.timeline({ paused: true, defaults: { duration: 1.3, ease: "power4.out", clearProps: "transform,opacity" } })
+  .from(".h-main", { x: -140, rotationY: 18, opacity: 0, transformPerspective: 1100 })
+  .from(".h-reel", { x: 180, rotationY: -40, scale: .84, opacity: 0, transformPerspective: 1100 }, .15)
+  .from(".stat .card", { y: 120, scale: .7, opacity: 0, stagger: .14, ease: "back.out(2)" }, .45)
+  .from(".strip", { opacity: 0, scaleX: .4 }, .8);
+if (html.classList.contains("intro") && !html.classList.contains("go"))
+  new MutationObserver(function(m, o){ if (html.classList.contains("go")){ o.disconnect(); tl.delay(.35).play(); } }).observe(html, { attributes: true });
+else tl.play();
+
+/* Work grid: cards flip up in waves, every other column scrolls faster */
+var cards = own("#grid .vcard");
+gsap.set(cards, { opacity: 0, y: 140, rotationX: -45, scale: .8, transformPerspective: 900 });
+/* 120%: the start position includes the push-down above, so a lower value leaves holes on screen */
+ScrollTrigger.batch(cards, { start: "top 120%", once: true, onEnter: function(b){
+  gsap.to(b, { opacity: 1, y: 0, rotationX: 0, scale: 1, duration: 1.1, ease: "back.out(1.6)", stagger: .11 });
+} });
+var cols = getComputedStyle(q("#grid")[0]).gridTemplateColumns.split(" ").length;
+gsap.fromTo(cards.filter(function(c, i){ return (i % cols) % 2 === 1; }), { yPercent: 14 },
+  { yPercent: -10, ease: "none", scrollTrigger: { trigger: "#grid", start: "top bottom", end: "bottom top", scrub: .6 } });
+q("#tabs button").forEach(function(t){ t.addEventListener("click", function(){
+  gsap.fromTo(q("#grid .vcard:not(.hide)"), { opacity: 0, y: 60, scale: .75, rotationX: -30 },
+    { opacity: 1, y: 0, scale: 1, rotationX: 0, duration: .8, ease: "back.out(1.7)", stagger: .06, overwrite: true });
+  ScrollTrigger.refresh();
+}); });
+
+/* Section cards drop in one by one */
+own(".qa,.faq-l");
+[".svc .card", ".steps .card", ".facts .card", ".tgrid .card", ".qa details"].forEach(function(s){
+  var els = own(s);
+  from(els, els.length && els[0].parentNode, { y: 130, rotationX: -55, opacity: 0, transformOrigin: "50% 0", transformPerspective: 900, duration: 1.2, ease: "power4.out", stagger: .14 });
+});
+from(own(".a-photo"), ".about", { clipPath: "inset(0 0 100% 0)", duration: 1.5, ease: "power4.inOut" });
+from(own(".a-text"), ".about", { x: 180, opacity: 0, duration: 1.3, ease: "power4.out" });
+from(own(".cta"), ".contact", { scale: .72, rotationX: 24, opacity: 0, transformPerspective: 1200, duration: 1.4, ease: "power4.out" });
+from(q(".clinks a"), ".clinks", { x: 140, opacity: 0, duration: 1, ease: "power3.out", stagger: .16 });
+q(".label i").forEach(function(i){ gsap.from(i, { width: 0, duration: 1, delay: .3, scrollTrigger: { trigger: i, start: "top 90%" } }); });
+
+/* 3D tilt under the mouse */
+if (matchMedia("(hover: hover) and (pointer: fine)").matches)
+  q(".h-reel,.stat .card,.vcard,.svc .card,.steps .card,.facts .card,.tgrid .card").forEach(function(c){
+    var rx = gsap.quickTo(c, "rotationX", { duration: .4 }), ry = gsap.quickTo(c, "rotationY", { duration: .4 });
+    c.addEventListener("pointermove", function(e){
+      var r = c.getBoundingClientRect();
+      gsap.set(c, { transformPerspective: 800 });
+      ry(((e.clientX - r.left) / r.width - .5) * 16); rx((.5 - (e.clientY - r.top) / r.height) * 16);
+    });
+    c.addEventListener("pointerleave", function(){ rx(0); ry(0); });
+  });
 });
 </script>
 </body>
