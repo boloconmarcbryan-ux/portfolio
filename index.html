@@ -396,6 +396,86 @@ html.lenis,html.lenis body{height:auto}
 <script>(function(d){d.classList.add("js");if(/motion=1/.test(location.search))d.classList.add("motion");var r=matchMedia("(prefers-reduced-motion: reduce)").matches && !/motion=1/.test(location.search),s=null;try{s=sessionStorage.getItem("intro")}catch(e){}if(!r&&!s){d.classList.add("intro");setTimeout(function(){d.classList.add("go");d.classList.remove("intro")},5000)}})(document.documentElement)</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+<style>
+/* The drama collection shares the existing portfolio typography and palette. */
+.drama-work {
+  padding-block-start: clamp(72px, 9vw, 122px);
+}
+.drama-work .sec-head {
+  margin-bottom: clamp(20px, 3vw, 36px);
+  padding-bottom: clamp(15px, 2vw, 24px);
+}
+.drama-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 26px);
+}
+.drama-card {
+  min-width: 0;
+  margin: 0;
+}
+.drama-card .drama-poster,
+.drama-card video {
+  width: 100%;
+  display: block;
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+  background: #080807;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.drama-poster {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+.drama-poster img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.drama-play {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.55);
+  background: rgba(8,8,7,.84);
+  color: white;
+}
+.drama-card [hidden] { display: none; }
+.drama-card figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  padding-top: 13px;
+  font-size: 14px;
+}
+.drama-card figcaption strong { color: var(--ink); }
+.drama-card figcaption span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.drama-card button:focus-visible, .drama-card video:focus-visible { outline: 2px solid var(--gold2); outline-offset: 4px; }
+.sec-head { margin-bottom: clamp(24px, 3.5vw, 44px); }
+.work { padding-block-start: clamp(72px, 10vw, 140px); }
+@media (min-width: 901px) {
+  .links a { padding-inline: 8px; letter-spacing: .12em; }
+}
+@media (max-width: 640px) {
+  .drama-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+  .drama-card figcaption { padding-top: 8px; }
+}
+@media (max-width: 360px) {
+  .drama-grid { grid-template-columns: minmax(0, 1fr); max-width: 280px; margin-inline: auto; }
+}
+</style>
 </head>
 <body>
 <div class="loader" id="loader" aria-hidden="true"><i class="ld-bar"></i><div class="ld-row"><span class="ld-name">Marc<em>.</em></span><span class="ld-num" id="ldNum">0</span></div><span class="ld-sub">AI &amp; Meta Ads Editor · Portfolio 2026</span></div>
@@ -407,7 +487,7 @@ html.lenis,html.lenis body{height:auto}
   <div class="nav-in">
     <a class="brand" href="#top"><b>M</b>Marc<span>AI &amp; Meta Ads Editor</span></a>
     <nav class="links" aria-label="Sections">
-      <a href="#work">Work</a>
+      <a href="#work">Work</a><a href="#drama">AI Dramas</a>
       <a href="#case">Case study</a>
       <a href="#services">Services</a>
       <a href="#process">Process</a>
@@ -418,7 +498,7 @@ html.lenis,html.lenis body{height:auto}
     <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sheet"><i></i><i></i></button>
   </div>
   <nav class="sheet" id="sheet" aria-label="Menu">
-    <a href="#work">Work</a><a href="#case">Case study</a><a href="#services">Services</a><a href="#process">Process</a><a href="#about">About</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+    <a href="#work">Work</a><a href="#drama">AI Dramas</a><a href="#case">Case study</a><a href="#services">Services</a><a href="#process">Process</a><a href="#about">About</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
   </nav>
 </header>
 
@@ -468,6 +548,39 @@ html.lenis,html.lenis body{height:auto}
       </div>
     </div>
     <div class="grid" id="grid"></div>
+  </section>
+
+
+  <section class="drama-work" id="drama" aria-labelledby="drama-title">
+    <div class="sec-head">
+      <h2 id="drama-title">AI <em>Dramas</em></h2>
+    </div>
+    <div class="drama-grid">
+      <figure class="drama-card">
+        <button type="button" class="drama-poster" aria-label="Play Night Drive">
+          <img src="media/drama/night-drive.webp" alt="" loading="lazy">
+          <span class="drama-play" aria-hidden="true">▶</span>
+        </button>
+        <video controls playsinline preload="none" aria-label="Night Drive" data-src="media/drama/night-drive.mp4" hidden></video>
+        <figcaption><strong>Night Drive</strong><span>0:30</span></figcaption>
+      </figure>
+      <figure class="drama-card">
+        <button type="button" class="drama-poster" aria-label="Play Airport Encounter">
+          <img src="media/drama/airport.webp" alt="" loading="lazy">
+          <span class="drama-play" aria-hidden="true">▶</span>
+        </button>
+        <video controls playsinline preload="none" aria-label="Airport Encounter" data-src="media/drama/airport.mp4" hidden></video>
+        <figcaption><strong>Airport Encounter</strong><span>1:08</span></figcaption>
+      </figure>
+      <figure class="drama-card">
+        <button type="button" class="drama-poster" aria-label="Play Passport Check">
+          <img src="media/drama/passport.webp" alt="" loading="lazy">
+          <span class="drama-play" aria-hidden="true">▶</span>
+        </button>
+        <video controls playsinline preload="none" aria-label="Passport Check" data-src="media/drama/passport.mp4" hidden></video>
+        <figcaption><strong>Passport Check</strong><span>1:14</span></figcaption>
+      </figure>
+    </div>
   </section>
 
   <section class="case" id="case">
@@ -1073,6 +1186,26 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches)
       ry(((e.clientX - r.left) / r.width - .5) * 16); rx((.5 - (e.clientY - r.top) / r.height) * 16);
     });
     c.addEventListener("pointerleave", function(){ rx(0); ry(0); });
+  });
+});
+</script>
+
+<script>
+document.querySelectorAll('.drama-poster').forEach(function (poster) {
+  poster.addEventListener('click', function () {
+    var player = poster.nextElementSibling;
+    player.src = player.dataset.src;
+    player.hidden = false;
+    poster.hidden = true;
+    player.focus();
+    player.play().catch(function () {});
+  });
+});
+document.querySelectorAll('.drama-card video').forEach(function (player, index, players) {
+  player.addEventListener('play', function () {
+    players.forEach(function (other) {
+      if (other !== player) other.pause();
+    });
   });
 });
 </script>
